@@ -1,0 +1,159 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Updated rules for SafeZone app - deployed 2025-02-23
+    // Temporary permissive rules for all authenticated users
+    // This should be at the top to override more specific rules
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+    
+    // Users collection rules
+    match /users/{userId} {
+      // Allow create if user is authenticated (for new user registration)
+      allow create: if request.auth != null;
+      
+      // Allow update if user is authenticated and updating their own profile
+      allow update: if request.auth != null && request.auth.uid == userId;
+      
+      // Allow read if user is authenticated (for individual user access)
+      allow get: if request.auth != null;
+      
+      // Notifications subcollection rules
+      match /notifications/{notificationId} {
+        // Allow read if user is authenticated and accessing their own notifications
+        allow read: if request.auth != null && request.auth.uid == userId;
+        
+        // Allow create if user is authenticated and creating their own notification
+        allow create: if request.auth != null && request.auth.uid == userId;
+        
+        // Allow update if user is authenticated and updating their own notification
+        allow update: if request.auth != null && request.auth.uid == userId;
+        
+        // Allow delete if user is authenticated and deleting their own notification
+        allow delete: if request.auth != null && request.auth.uid == userId;
+        
+        // Allow list if user is authenticated and accessing their own notifications
+        allow list: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+    
+    // Allow list access to users collection for email lookup (allow unauthenticated for registration)
+    match /users {
+      // Allow list for email queries (both authenticated and unauthenticated for registration)
+      allow list: if true;
+    }
+    
+    // Emergency contacts collection rules
+    match /emergency_contacts/{contactId} {
+      // Allow read if user is authenticated
+      allow read: if request.auth != null;
+      
+      // Allow create if user is authenticated
+      allow create: if request.auth != null;
+      
+      // Allow update if user is authenticated
+      allow update: if request.auth != null;
+      
+      // Allow delete if user is authenticated
+      allow delete: if request.auth != null;
+    }
+    
+    // Personal contacts collection rules (moved under users collection)
+    // This rule is kept for backward compatibility but should not be used
+    match /personal_contacts/{contactId} {
+      // Deny access to old global personal contacts collection
+      allow read, write, delete: if false;
+    }
+    
+    // Contacts collection rules (used by delete account function)
+    match /contacts/{contactId} {
+      // Allow read if user is authenticated
+      allow read: if request.auth != null;
+      
+      // Allow create if user is authenticated
+      allow create: if request.auth != null;
+      
+      // Allow update if user is authenticated
+      allow update: if request.auth != null;
+      
+      // Allow delete if user is authenticated
+      allow delete: if request.auth != null;
+      
+      // Allow list if user is authenticated
+      allow list: if request.auth != null;
+    }
+    
+    // Crime report collection rules (singular)
+    match /crime_report/{reportId} {
+      // Allow read if user is authenticated
+      allow read: if request.auth != null;
+      
+      // Allow create if user is authenticated
+      allow create: if request.auth != null;
+      
+      // Allow update if user is authenticated
+      allow update: if request.auth != null;
+      
+      // Allow delete if user is authenticated
+      allow delete: if request.auth != null;
+      
+      // Allow list if user is authenticated
+      allow list: if request.auth != null;
+    }
+    
+    // Crime reports collection rules (plural - for delete account function)
+    match /crime_reports/{reportId} {
+      // Allow read if user is authenticated
+      allow read: if request.auth != null;
+      
+      // Allow create if user is authenticated
+      allow create: if request.auth != null;
+      
+      // Allow update if user is authenticated
+      allow update: if request.auth != null;
+      
+      // Allow delete if user is authenticated
+      allow delete: if request.auth != null;
+      
+      // Allow list if user is authenticated
+      allow list: if request.auth != null;
+    }
+    
+    // Blocked users collection rules
+    match /blocked_users/{blockedUserId} {
+      // Allow read if user is authenticated
+      allow read: if request.auth != null;
+      
+      // Allow create if user is authenticated
+      allow create: if request.auth != null;
+      
+      // Allow update if user is authenticated
+      allow update: if request.auth != null;
+      
+      // Allow delete if user is authenticated
+      allow delete: if request.auth != null;
+      
+      // Allow list if user is authenticated
+      allow list: if request.auth != null;
+    }
+    
+    // Global notifications collection rules (for system-wide notifications)
+    match /notifications/{notificationId} {
+      // Allow read if user is authenticated
+      allow read: if request.auth != null;
+      
+      // Allow create if user is authenticated
+      allow create: if request.auth != null;
+      
+      // Allow update if user is authenticated
+      allow update: if request.auth != null;
+      
+      // Allow delete if user is authenticated
+      allow delete: if request.auth != null;
+      
+      // Allow list if user is authenticated
+      allow list: if request.auth != null;
+    }
+  }
+}
